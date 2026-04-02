@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cement Testing Dashboard – WCE Sangli</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400;1,700&family=EB+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Source+Code+Pro:wght@400;600&display=swap" rel="stylesheet">
+    <style>
+        *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+        /* ── WCE HEADER STYLES ── */
+        .topbar {
+            background: #7b1c22;
+            color: rgba(255,255,255,0.85);
+            font-family: 'Source Code Pro', monospace;
+            font-size: 0.72rem;
+            letter-spacing: 0.12em;
+            padding: 9px 48px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .topbar-right { display: flex; gap: 24px; }
+        .topbar span { opacity: 0.75; }
+        .topbar b { opacity: 1; color: #e2c97e; }
+
+        .hero {
+            background: #ffffff;
+            border-bottom: 4px solid #7b1c22;
+            padding: 36px 48px 28px;
+            position: relative;
+        }
+        .hero::after {
+            content: '';
+            position: absolute;
+            bottom: 0; left: 0; right: 0;
+            height: 3px;
+            background: linear-gradient(90deg, #7b1c22 60%, #c8a84b 100%);
+        }
+
+        .college-name {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: clamp(2rem, 4vw, 3.2rem);
+            font-weight: 900;
+            color: #1a1a2e;
+            line-height: 1.1;
+            display: flex;
+            align-items: center;
+            gap: 24px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        .college-name em { color: #7b1c22; font-style: italic; }
+
+        .rule-line {
+            flex: 1; min-width: 60px; height: 2px;
+            background: linear-gradient(90deg, #c8a84b, transparent);
+        }
+        .rule-line.right { background: linear-gradient(270deg, #c8a84b, transparent); }
+
+        .college-sub {
+            font-family: 'Source Code Pro', monospace;
+            font-size: 0.72rem;
+            letter-spacing: 0.22em;
+            color: #7a7a8c;
+            margin-top: 8px;
+            text-align: center;
+        }
+
+        .hero-body {
+            display: grid;
+            grid-template-columns: 1fr auto auto;
+            gap: 40px;
+            margin-top: 28px;
+            align-items: start;
+        }
+
+        .project-label {
+            font-family: 'Source Code Pro', monospace;
+            font-size: 0.68rem;
+            letter-spacing: 0.18em;
+            color: #7b1c22;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+        .project-title {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 1.7rem;
+            font-weight: 700;
+            line-height: 1.25;
+            color: #1a1a2e;
+        }
+        .project-title em { font-style: italic; color: #7b1c22; }
+        .project-desc { font-style: italic; color: #7a7a8c; font-size: 1rem; margin-top: 8px; font-family: 'EB Garamond', serif; }
+
+        .is-codes { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 14px; }
+        .is-tag {
+            font-family: 'Source Code Pro', monospace;
+            font-size: 0.68rem;
+            padding: 3px 10px;
+            border: 1.5px solid #7b1c22;
+            color: #7b1c22;
+            border-radius: 2px;
+            letter-spacing: 0.05em;
+        }
+
+        .meta-block { text-align: left; min-width: 180px; }
+        .meta-label {
+            font-family: 'Source Code Pro', monospace;
+            font-size: 0.65rem;
+            letter-spacing: 0.15em;
+            color: #c8a84b;
+            font-weight: 600;
+            margin-bottom: 4px;
+        }
+        .meta-name {
+            font-family: 'Playfair Display', Georgia, serif;
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: #1a1a2e;
+        }
+        .meta-sub { font-size: 0.88rem; color: #7a7a8c; margin-top: 2px; font-family: 'EB Garamond', serif; }
+        .meta-students {
+            font-size: 0.88rem;
+            color: #3d3d5c;
+            line-height: 1.7;
+            margin-top: 4px;
+            font-family: 'EB Garamond', serif;
+        }
+
+        /* ── ORIGINAL DASHBOARD STYLES ── */
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --accent-color: #e74c3c;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --background: #ecf0f1;
+            --card-background: #ffffff;
+            --text-dark: #2c3e50;
+            --text-light: #7f8c8d;
+            --border-light: #bdc3c7;
+            --shadow: rgba(0, 0, 0, 0.1);
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+        }
+
+        .dashboard-container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: var(--card-background);
+            border-radius: 0 0 20px 20px;
+            box-shadow: 0 20px 40px var(--shadow);
+            overflow: hidden;
+        }
+
+        /* wrap the whole thing */
+        .page-wrapper {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .page-wrapper > .hero-header-wrap {
+            border-radius: 20px 20px 0 0;
+            overflow: hidden;
+        }
+
+        .tab-container {
+            display: flex;
+            background: var(--background);
+            border-bottom: 3px solid var(--border-light);
+        }
+
+        .tab-button {
+            flex: 1;
+            padding: 20px 30px;
+            background: var(--background);
+            border: none;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: var(--text-dark);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        .tab-button:hover { background: #d5dbdb; transform: translateY(-2px); }
+        .tab-button.active {
+            background: var(--card-background);
+            color: var(--secondary-color);
+            transform: translateY(-3px);
+        }
+        .tab-button.active::after {
+            content: '';
+            position: absolute;
+            bottom: -3px; left: 0; right: 0;
+            height: 3px;
+            background: var(--secondary-color);
+        }
+
+        .tab-content { display: none; padding: 30px 40px; min-height: 600px; }
+        .tab-content.active { display: block; animation: fadeIn 0.5s ease-in; }
+
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+        @keyframes slideUp { from { opacity: 0; transform: translateY(30px); } to { opacity: 1; transform: translateY(0); } }
+
+        .test-layout {
+            display: grid;
+            grid-template-columns: 300px 1fr 400px;
+            gap: 30px;
+            height: 100%;
+        }
+
+        .test-list {
+            background: var(--background);
+            border-radius: 15px;
+            padding: 25px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        .test-list h3 {
+            font-size: 1.3rem;
+            margin-bottom: 20px;
+            color: var(--primary-color);
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 10px;
+        }
+
+        .test-item {
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            background: var(--card-background);
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: 2px solid transparent;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .test-item:hover { transform: translateX(5px); border-color: var(--secondary-color); box-shadow: 0 4px 12px rgba(52,152,219,0.3); }
+        .test-item.selected {
+            background: linear-gradient(135deg, var(--secondary-color), #5dade2);
+            color: white;
+            transform: translateX(10px);
+            box-shadow: 0 6px 20px rgba(52,152,219,0.4);
+        }
+        .test-item h4 { font-size: 1.1rem; margin-bottom: 5px; }
+        .test-item p { font-size: 0.9rem; opacity: 0.8; }
+
+        .procedure-panel {
+            background: var(--card-background);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 4px 16px var(--shadow);
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        .procedure-panel h3 {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            border-bottom: 3px solid var(--accent-color);
+            padding-bottom: 10px;
+        }
+
+        .procedure-step {
+            margin-bottom: 20px;
+            padding: 15px;
+            background: var(--background);
+            border-radius: 10px;
+            border-left: 4px solid var(--secondary-color);
+        }
+        .procedure-step h4 { color: var(--primary-color); margin-bottom: 8px; font-size: 1.1rem; }
+        .procedure-step p, .procedure-step li { line-height: 1.6; color: var(--text-dark); }
+
+        .calculator-panel {
+            background: var(--card-background);
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 4px 16px var(--shadow);
+        }
+        .calculator-panel h3 {
+            color: var(--primary-color);
+            font-size: 1.4rem;
+            margin-bottom: 25px;
+            text-align: center;
+            border-bottom: 2px solid var(--success-color);
+            padding-bottom: 10px;
+        }
+
+        .form-group { margin-bottom: 20px; }
+        .form-group label { display: block; margin-bottom: 8px; font-weight: bold; color: var(--primary-color); }
+        .form-group select, .form-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid var(--border-light);
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: border-color 0.3s ease;
+        }
+        .form-group select:focus, .form-group input:focus {
+            outline: none;
+            border-color: var(--secondary-color);
+            box-shadow: 0 0 0 3px rgba(52,152,219,0.1);
+        }
+
+        .result-card {
+            background: linear-gradient(135deg, var(--success-color), #58d68d);
+            color: white;
+            padding: 20px;
+            border-radius: 12px;
+            margin-top: 20px;
+            text-align: center;
+            box-shadow: 0 4px 16px rgba(39,174,96,0.3);
+        }
+        .result-card h4 { font-size: 1.2rem; margin-bottom: 10px; }
+        .result-value { font-size: 2rem; font-weight: bold; margin: 10px 0; }
+
+        .component-breakdown {
+            background: var(--background);
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+        .component-breakdown h5 { color: var(--primary-color); margin-bottom: 10px; text-align: center; }
+        .component-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid rgba(44,62,80,0.2);
+            color: var(--text-dark);
+            font-weight: 500;
+        }
+        .component-item:last-child { border-bottom: none; }
+        .component-item span:last-child { color: var(--primary-color); font-weight: bold; }
+
+        .cube-size-selector { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 10px; }
+        .cube-option {
+            padding: 12px;
+            background: var(--background);
+            border: 2px solid var(--border-light);
+            border-radius: 8px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .cube-option:hover { border-color: var(--secondary-color); background: #e8f4fd; }
+        .cube-option.selected { background: var(--secondary-color); color: white; border-color: var(--secondary-color); }
+
+        .reagents-list { background: var(--background); padding: 15px; border-radius: 10px; margin-top: 15px; }
+        .reagents-list h5 { color: var(--primary-color); margin-bottom: 10px; }
+        .reagent-item { padding: 5px 0; font-size: 0.9rem; color: var(--text-dark); }
+
+        .test-code-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, var(--secondary-color), #5dade2);
+            color: white;
+            font-size: 0.72rem;
+            font-weight: 700;
+            padding: 2px 8px;
+            border-radius: 12px;
+            margin-top: 4px;
+            letter-spacing: 0.3px;
+        }
+        .test-item.selected .test-code-badge { background: rgba(255,255,255,0.3); color: white; }
+
+        /* Mix Tabs */
+        .mix-tabs-container { margin-top: 20px; border: 2px solid var(--border-light); border-radius: 12px; overflow: hidden; }
+        .mix-tabs-header { display: flex; background: var(--background); border-bottom: 2px solid var(--border-light); overflow-x: auto; }
+        .mix-tab-btn {
+            flex: 1; min-width: 60px; padding: 10px 8px;
+            background: transparent; border: none;
+            font-size: 0.78rem; font-weight: 700;
+            color: var(--text-dark); cursor: pointer;
+            transition: all 0.25s ease; white-space: nowrap;
+            border-right: 1px solid var(--border-light);
+        }
+        .mix-tab-btn:last-child { border-right: none; }
+        .mix-tab-btn:hover { background: #d5dbdb; }
+        .mix-tab-btn.active { background: var(--secondary-color); color: white; }
+
+        .mix-tab-panel { display: none; padding: 14px 16px; animation: fadeIn 0.3s ease; }
+        .mix-tab-panel.active { display: block; }
+
+        .mix-panel-title {
+            font-size: 0.85rem; font-weight: 700;
+            color: var(--primary-color); margin-bottom: 10px;
+            padding-bottom: 6px; border-bottom: 2px solid var(--secondary-color);
+        }
+        .mix-component-row {
+            display: flex; justify-content: space-between; align-items: center;
+            padding: 7px 0; border-bottom: 1px solid rgba(44,62,80,0.12); font-size: 0.88rem;
+        }
+        .mix-component-row:last-child { border-bottom: none; }
+        .mix-component-label { color: var(--text-dark); font-weight: 500; }
+        .mix-component-value { color: var(--secondary-color); font-weight: 700; }
+
+        .mix-extra-section { margin-top: 10px; padding-top: 10px; border-top: 2px dashed var(--border-light); }
+        .mix-extra-title { font-size: 0.8rem; font-weight: 700; color: var(--warning-color); margin-bottom: 6px; }
+
+        /* Total Summary Table */
+        .total-summary-container {
+            margin-top: 18px;
+            border: 2px solid var(--secondary-color);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+        .total-summary-header {
+            background: linear-gradient(135deg, var(--secondary-color), #5dade2);
+            color: white;
+            padding: 10px 16px;
+            font-size: 0.88rem;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            text-align: center;
+        }
+        .total-summary-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.78rem;
+            table-layout: fixed;
+        }
+        .total-summary-table colgroup col:first-child { width: 28%; }
+        .total-summary-table colgroup col { width: 14.4%; }
+        .total-summary-table th {
+            background: #eaf4fb;
+            color: var(--primary-color);
+            padding: 6px 4px;
+            text-align: center;
+            font-weight: 700;
+            font-size: 0.72rem;
+            border-bottom: 2px solid var(--border-light);
+            border-right: 1px solid var(--border-light);
+            white-space: nowrap;
+        }
+        .total-summary-table th:first-child { text-align: left; padding-left: 8px; }
+        .total-summary-table th:last-child { border-right: none; }
+        .total-summary-table td {
+            padding: 6px 4px;
+            text-align: center;
+            border-bottom: 1px solid var(--border-light);
+            border-right: 1px solid var(--border-light);
+            color: var(--text-dark);
+            font-size: 0.76rem;
+            word-break: break-word;
+        }
+        .total-summary-table td:first-child {
+            text-align: left;
+            padding-left: 8px;
+            font-weight: 600;
+            color: var(--primary-color);
+            font-size: 0.72rem;
+            line-height: 1.3;
+        }
+        .total-summary-table td:last-child { border-right: none; }
+        .total-summary-table tr:last-child td { border-bottom: none; }
+        .total-summary-table tr:nth-child(even) td { background: #f8fbff; }
+        .total-summary-table .grand-total-row td {
+            background: linear-gradient(135deg, #1a1a2e, #2c3e50) !important;
+            color: #e2c97e;
+            font-weight: 700;
+            font-size: 0.78rem;
+            padding: 8px 4px;
+        }
+        .total-summary-table .grand-total-row td:first-child {
+            color: #e2c97e;
+            font-size: 0.72rem;
+            padding-left: 8px;
+        }
+
+        @media (max-width: 1200px) {
+            .test-layout { grid-template-columns: 1fr; gap: 20px; }
+            .hero-body { grid-template-columns: 1fr; }
+            .topbar { padding: 9px 20px; flex-direction: column; gap: 4px; text-align: center; }
+            .hero { padding: 24px 20px 20px; }
+            .tab-content { padding: 20px; }
+        }
+    </style>
+</head>
+<body>
+<div class="page-wrapper">
+    <!-- ── WCE HEADER ── -->
+    <div class="hero-header-wrap">
+        <div class="topbar">
+            <span>DEPARTMENT OF CIVIL ENGINEERING &nbsp;·&nbsp; AN AUTONOMOUS INSTITUTE</span>
+            <div class="topbar-right">
+                <span>B.Tech Project-I</span>
+                <b>6CV491</b>
+                <span>March 2026</span>
+            </div>
+        </div>
+        <div class="hero">
+            <div class="college-name">
+                <div class="rule-line"></div>
+                Walchand College of <em>Engineering</em>
+                <div class="rule-line right"></div>
+            </div>
+            <div class="college-sub">SANGLI &nbsp;·&nbsp; GOVERNMENT COLONY, VISHRAMBAG &nbsp;·&nbsp; EST. 1947</div>
+            <div class="hero-body">
+                <div class="project-section">
+                    <div class="project-label">FINAL YEAR PROJECT</div>
+                    <div class="project-title">Utilization of <em>IFA, SLA &amp; TLA</em><br>in Cement Composition</div>
+                    <div class="project-desc">A Study on Chemical and Physical Property Alteration</div>
+                    <div class="is-codes">
+                        <span class="is-tag">IS 269 : 2015</span>
+                        <span class="is-tag">IS 456 : 2000</span>
+                        <span class="is-tag">IS 4032 : 1985</span>
+                        <span class="is-tag">IS 4031 : 1988</span>
+                        <span class="is-tag">IS 3812 : 2003</span>
+                        <span class="is-tag">ASTM C618</span>
+                    </div>
+                </div>
+                <div class="meta-block">
+                    <div class="meta-label">UNDER THE GUIDANCE OF</div>
+                    <div class="meta-name">Mr. A. A. Magdum</div>
+                    <div class="meta-sub">Dept. of Civil Engineering</div>
+                </div>
+                <div class="meta-block">
+                    <div class="meta-label">ACADEMIC YEAR</div>
+                    <div class="meta-name">2025 – 26</div>
+                    <div class="meta-sub">WCE Sangli</div>
+                    <div class="meta-label" style="margin-top:14px;">SUBMITTED BY</div>
+                    <div class="meta-students">
+                        Tanvi Patil &nbsp;·&nbsp; Payal Pise<br>
+                        Kaveri Konnur &nbsp;·&nbsp; Aniket Khandare<br>
+                        Kedar Patil
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ── ORIGINAL DASHBOARD (unchanged) ── -->
+    <div class="dashboard-container">
+        <div class="tab-container">
+            <button class="tab-button active" onclick="switchTab('chemical')">Chemical Testing</button>
+            <button class="tab-button" onclick="switchTab('physical')">Physical Testing</button>
+        </div>
+
+        <!-- Chemical Testing Tab -->
+        <div id="chemical" class="tab-content active">
+            <div class="test-layout">
+                <div class="test-list">
+                    <h3>Chemical Tests</h3>
+                    <div class="test-item selected" onclick="selectTest('chemical', 'loi')">
+                        <h4>Loss on Ignition</h4>
+                        <p>1.0g sample</p>
+                        <span class="test-code-badge">IS 4032</span>
+                    </div>
+                    <div class="test-item" onclick="selectTest('chemical', 'chloride')">
+                        <h4>Chloride Content</h4>
+                        <p>Titration method</p>
+                        <span class="test-code-badge">IS 4032 Amend. 2</span>
+                    </div>
+                    <div class="test-item" onclick="selectTest('chemical', 'insoluble')">
+                        <h4>Insoluble Solids</h4>
+                        <p>0.5g sample</p>
+                        <span class="test-code-badge">IS 4032</span>
+                    </div>
+                    <div class="test-item" onclick="selectTest('chemical', 'chapelle')">
+                        <h4>Modified Chapelle Test</h4>
+                        <p>Reactivity test</p>
+                        <span class="test-code-badge">NF P18-513</span>
+                    </div>
+                    <div class="test-item" onclick="selectTest('chemical', 'frattini')">
+                        <h4>Frattini Test</h4>
+                        <p>Pozzolanic activity</p>
+                        <span class="test-code-badge">IS 1727</span>
+                    </div>
+                    <div class="test-item" onclick="selectTest('chemical', 'tga')">
+                        <h4>TGA Analysis</h4>
+                        <p>Thermal analysis</p>
+                        <span class="test-code-badge">ASTM C1872</span>
+                    </div>
+                </div>
+                <div class="procedure-panel">
+                    <div id="chemical-procedure"></div>
+                </div>
+                <div class="calculator-panel">
+                    <h3>Material Calculator</h3>
+                    <div class="form-group">
+                        <label for="chemical-mix">Select Mix Design:</label>
+                        <select id="chemical-mix" onchange="calculateChemical()">
+                            <option value="mix1">Mix 1: SLA 4% + TLA 4% + IFA 4%</option>
+                            <option value="mix2">Mix 2: SLA 5% + TLA 5% + IFA 5%</option>
+                            <option value="mix3">Mix 3: SLA 10% + TLA 5% + IFA 5%</option>
+                            <option value="mix4">Mix 4: SLA 15% + TLA 5% + IFA 5%</option>
+                            <option value="mix5">Mix 5: SLA 20% + TLA 5% + IFA 5%</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="chemical-samples">Number of Samples:</label>
+                        <input type="number" id="chemical-samples" value="3" min="1" max="10" onchange="calculateChemical()">
+                    </div>
+                    <div class="result-card">
+                        <h4>Total Material Required</h4>
+                        <div class="result-value" id="chemical-total">0.00 g</div>
+                        <div class="component-breakdown">
+                            <h5>Component Breakdown</h5>
+                            <div class="component-item"><span>Cement:</span><span id="chemical-cement">0.00 g</span></div>
+                            <div class="component-item"><span>SLA:</span><span id="chemical-sla">0.00 g</span></div>
+                            <div class="component-item"><span>TLA:</span><span id="chemical-tla">0.00 g</span></div>
+                            <div class="component-item"><span>IFA:</span><span id="chemical-ifa">0.00 g</span></div>
+                        </div>
+                    </div>
+                    <div class="reagents-list" id="chemical-reagents"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Physical Testing Tab -->
+        <div id="physical" class="tab-content">
+            <div class="test-layout">
+                <div class="test-list">
+                    <h3>Physical Tests</h3>
+                    <div class="test-item selected" onclick="selectTest('physical', 'consistency')">
+                        <h4>Standard Consistency</h4>
+                        <p>Vicat test</p>
+                        <span class="test-code-badge">IS 4031 Part 4</span>
+                    </div>
+                    <div class="test-item" onclick="selectTest('physical', 'setting')">
+                        <h4>Setting Time</h4>
+                        <p>Initial &amp; Final</p>
+                        <span class="test-code-badge">IS 4031 Part 5</span>
+                    </div>
+                    <div class="test-item" onclick="selectTest('physical', 'soundness')">
+                        <h4>Soundness</h4>
+                        <p>Le-Chatelier</p>
+                        <span class="test-code-badge">IS 4031 Part 3</span>
+                    </div>
+                    <div class="test-item" onclick="selectTest('physical', 'strength')">
+                        <h4>Strength Activity Index</h4>
+                        <p>Cube casting</p>
+                        <span class="test-code-badge">IS 4031 Part 6</span>
+                    </div>
+                    <div class="test-item" onclick="selectTest('physical', 'grinding30')">
+                        <h4>Grinding for 30 min</h4>
+                        <p>7 &amp; 28 days test</p>
+                        <span class="test-code-badge">IS 4031 Part 6</span>
+                    </div>
+                    <div class="test-item" onclick="selectTest('physical', 'grinding60')">
+                        <h4>Grinding for 60 min</h4>
+                        <p>7 &amp; 28 days test</p>
+                        <span class="test-code-badge">IS 4031 Part 6</span>
+                    </div>
+                </div>
+                <div class="procedure-panel">
+                    <div id="physical-procedure"></div>
+                </div>
+                <div class="calculator-panel">
+                    <h3>Material Calculator</h3>
+                    <div class="form-group">
+                        <label for="physical-mix">Select Mix Design:</label>
+                        <select id="physical-mix" onchange="calculatePhysical()">
+                            <option value="mix1">Mix 1: SLA 4% + TLA 4% + IFA 4%</option>
+                            <option value="mix2">Mix 2: SLA 5% + TLA 5% + IFA 5%</option>
+                            <option value="mix3">Mix 3: SLA 10% + TLA 5% + IFA 5%</option>
+                            <option value="mix4">Mix 4: SLA 15% + TLA 5% + IFA 5%</option>
+                            <option value="mix5">Mix 5: SLA 20% + TLA 5% + IFA 5%</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="physical-samples">Number of Test Sets:</label>
+                        <input type="number" id="physical-samples" value="3" min="1" max="10" onchange="calculatePhysical()">
+                    </div>
+                    <div class="form-group" id="cube-size-group" style="display:none;">
+                        <label>Cube Size (mm):</label>
+                        <div class="cube-size-selector">
+                            <div class="cube-option selected" onclick="selectCubeSize('70.7')">70.7 × 70.7</div>
+                            <div class="cube-option" onclick="selectCubeSize('100')">100 × 100</div>
+                        </div>
+                    </div>
+                    <div class="form-group" id="cube-count-group" style="display:none;">
+                        <label for="cube-count">Cubes per Mix (default: 3):</label>
+                        <input type="number" id="cube-count" value="3" min="1" max="10" onchange="calculatePhysical()">
+                    </div>
+                    <div class="form-group" id="testing-days-group" style="display:none;">
+                        <label>Select Testing Days:</label>
+                        <div style="display:flex;gap:10px;margin-top:8px;">
+                            <label style="display:flex;align-items:center;gap:5px;font-weight:normal;"><input type="checkbox" id="day7" value="7" onchange="calculatePhysical()" checked> 7 days</label>
+                            <label style="display:flex;align-items:center;gap:5px;font-weight:normal;"><input type="checkbox" id="day28" value="28" onchange="calculatePhysical()" checked> 28 days</label>
+                            <label style="display:flex;align-items:center;gap:5px;font-weight:normal;"><input type="checkbox" id="day56" value="56" onchange="calculatePhysical()"> 56 days</label>
+                        </div>
+                        <div id="cube-calculation-info" style="margin-top:10px;padding:8px;background:#e8f5e8;border-radius:5px;font-size:0.9rem;color:#2c3e50;"></div>
+                    </div>
+                    <div class="result-card">
+                        <h4>Total Material Required</h4>
+                        <div class="result-value" id="physical-total">0.00 g</div>
+                        <div class="component-breakdown" id="cubes-casted-group" style="display:none;background:rgba(255,255,255,0.15);border-radius:8px;margin-bottom:10px;padding:12px;">
+                            <h5 style="color:white;margin-bottom:8px;">🧱 Cubes Casted</h5>
+                            <div style="display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(255,255,255,0.3);">
+                                <span style="color:white;font-size:0.9rem;">Per Mix:</span>
+                                <span id="cubes-per-mix" style="color:white;font-weight:700;">—</span>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;padding:5px 0;">
+                                <span style="color:white;font-size:0.9rem;">All Mixes Total:</span>
+                                <span id="cubes-all-mixes" style="color:white;font-weight:700;">—</span>
+                            </div>
+                        </div>
+                        <div class="component-breakdown">
+                            <h5>Component Breakdown</h5>
+                            <div class="component-item"><span>Cement:</span><span id="physical-cement">0.00 g</span></div>
+                            <div class="component-item"><span>SLA:</span><span id="physical-sla">0.00 g</span></div>
+                            <div class="component-item"><span>TLA:</span><span id="physical-tla">0.00 g</span></div>
+                            <div class="component-item"><span>IFA:</span><span id="physical-ifa">0.00 g</span></div>
+                        </div>
+                        <div class="component-breakdown" id="additional-materials" style="display:none;">
+                            <h5>Additional Materials</h5>
+                            <div class="component-item"><span>Standard Sand:</span><span id="sand-quantity">0.00 g</span></div>
+                            <div class="component-item"><span>Water:</span><span id="water-quantity">0.00 ml</span></div>
+                        </div>
+                    </div>
+                    <!-- Mix-wise Quantity Tabs -->
+                    <div class="mix-tabs-container">
+                        <div class="mix-tabs-header">
+                            <button class="mix-tab-btn active" onclick="showMixTab('mix1')">Mix 1</button>
+                            <button class="mix-tab-btn" onclick="showMixTab('mix2')">Mix 2</button>
+                            <button class="mix-tab-btn" onclick="showMixTab('mix3')">Mix 3</button>
+                            <button class="mix-tab-btn" onclick="showMixTab('mix4')">Mix 4</button>
+                            <button class="mix-tab-btn" onclick="showMixTab('mix5')">Mix 5</button>
+                        </div>
+                        <div id="mixpanel-mix1" class="mix-tab-panel active"><div class="mix-panel-title">Mix 1 — SLA 4% + TLA 4% + IFA 4%</div><div id="mix1-rows"></div></div>
+                        <div id="mixpanel-mix2" class="mix-tab-panel"><div class="mix-panel-title">Mix 2 — SLA 5% + TLA 5% + IFA 5%</div><div id="mix2-rows"></div></div>
+                        <div id="mixpanel-mix3" class="mix-tab-panel"><div class="mix-panel-title">Mix 3 — SLA 10% + TLA 5% + IFA 5%</div><div id="mix3-rows"></div></div>
+                        <div id="mixpanel-mix4" class="mix-tab-panel"><div class="mix-panel-title">Mix 4 — SLA 15% + TLA 5% + IFA 5%</div><div id="mix4-rows"></div></div>
+                        <div id="mixpanel-mix5" class="mix-tab-panel"><div class="mix-panel-title">Mix 5 — SLA 20% + TLA 5% + IFA 5%</div><div id="mix5-rows"></div></div>
+                    </div>
+                    <!-- Total for All Mixes Summary -->
+                    <div class="total-summary-container" id="all-mixes-summary">
+                        <div class="total-summary-header">📊 Total Material Required — All 5 Mixes Combined</div>
+                        <table class="total-summary-table">
+                            <colgroup>
+                                <col style="width:26%">
+                                <col style="width:14.8%">
+                                <col style="width:14.8%">
+                                <col style="width:14.8%">
+                                <col style="width:14.8%">
+                                <col style="width:14.8%">
+                            </colgroup>
+                            <thead>
+                                <tr>
+                                    <th>Mix</th>
+                                    <th>Cement<br>(g)</th>
+                                    <th>SLA<br>(g)</th>
+                                    <th>TLA<br>(g)</th>
+                                    <th>IFA<br>(g)</th>
+                                    <th>Total<br>(g)</th>
+                                </tr>
+                            </thead>
+                            <tbody id="summary-table-body">
+                                <tr><td colspan="6" style="color:#999;font-style:italic;text-align:center;">Select a test to see quantities</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div><!-- /dashboard-container -->
+</div><!-- /page-wrapper -->
+
+<script>
+    const mixCompositions = {
+        mix1: { cement: 88, sla: 4, tla: 4, ifa: 4 },
+        mix2: { cement: 85, sla: 5, tla: 5, ifa: 5 },
+        mix3: { cement: 80, sla: 10, tla: 5, ifa: 5 },
+        mix4: { cement: 75, sla: 15, tla: 5, ifa: 5 },
+        mix5: { cement: 70, sla: 20, tla: 5, ifa: 5 }
+    };
+
+    const testSpecs = {
+        chemical: {
+            loi: { sample: 1.0 }, chloride: { sample: 1.0 }, insoluble: { sample: 0.5 },
+            chapelle: { sample: 1.0 }, frattini: { sample: 20.0 }, tga: { sample: 0.05 }
+        },
+        physical: {
+            consistency: { sample: 400 }, setting: { sample: 400 }, soundness: { sample: 100 },
+            strength: { sample: 185 }, grinding30: { sample: 185 }, grinding60: { sample: 185 }
+        }
+    };
+
+    const procedures = {
+        chemical: {
+            loi: { title: "Loss on Ignition (IS 4032)", steps: [
+                { title: "Sample Preparation", content: "Weigh 1.00 g of cement sample in a pre-weighed platinum crucible of 20-25 ml capacity." },
+                { title: "Heating Process", content: "Heat the sample for 15 minutes in a muffle furnace maintained at 900-1000°C." },
+                { title: "Cooling & Reweighing", content: "Cool in desiccator and weigh. Perform second heating for 5 minutes to verify constant weight." },
+                { title: "Calculation", content: "LOI (%) = [(W1 - W2) / W1] × 100, where W1 = initial weight, W2 = final weight after ignition." },
+                { title: "Acceptance Criteria", content: "Loss on ignition should not exceed 4% for ordinary Portland cement." }
+            ], reagents: ["None (heating only)", "Desiccator with suitable desiccant"] },
+            chloride: { title: "Chloride Content (IS 4032 Amendment 2)", steps: [
+                { title: "Sample Dissolution", content: "Weigh 1.0 g sample, add 50 ml water. Add 10 ml of 6N nitric acid and boil for 2 minutes." },
+                { title: "Filtration", content: "Filter the solution and wash residue with hot distilled water until chloride-free." },
+                { title: "Titration Setup", content: "Add 5 ml of 6N HNO3 and 1 ml ferric alum indicator to filtrate." },
+                { title: "Silver Nitrate Titration", content: "Titrate with 0.025N AgNO3 solution until permanent reddish-brown color appears." },
+                { title: "Back Titration", content: "Add excess AgNO3, then back titrate with 0.025N NH4SCN solution." },
+                { title: "Calculation", content: "Chloride content (%) = [(V1 × N1 - V2 × N2) × 35.45] / (sample weight × 1000)" }
+            ], reagents: ["Nitric acid (1:1)", "Silver nitrate (0.025N)", "Ammonium thiocyanate (0.025N)", "Ferric alum indicator"] },
+            insoluble: { title: "Insoluble Solids (IS 4032)", steps: [
+                { title: "Sample Preparation", content: "Weigh 0.5 g cement sample in evaporating dish, add 10 ml distilled water." },
+                { title: "Acid Treatment", content: "Add 50 ml concentrated HCl, heat and stir until cement decomposes completely." },
+                { title: "Evaporation", content: "Evaporate to dryness on water bath, then bake in oven at 110-130°C for 1 hour." },
+                { title: "Acid Leaching", content: "Add 30 ml HCl (1:1), warm and filter through Whatman No. 41 filter paper." },
+                { title: "Residue Treatment", content: "Wash residue with hot water, dry and ignite in crucible at 900-1000°C." },
+                { title: "Final Weighing", content: "Cool in desiccator and weigh. Insoluble residue should not exceed 1.5%." }
+            ], reagents: ["Hydrochloric acid (concentrated)", "Hydrochloric acid (1:1)", "Distilled water", "Filter papers"] },
+            chapelle: { title: "Modified Chapelle Test (NF P18-513)", steps: [
+                { title: "Sample Preparation", content: "Weigh 1.0 g of pozzolanic material (SLA, TLA, or IFA sample)." },
+                { title: "Lime Solution", content: "Add sample to 250 ml of saturated Ca(OH)2 solution at 20°C." },
+                { title: "Reaction Period", content: "Heat mixture at 90°C for 16 hours in sealed autoclave." },
+                { title: "Cooling & Filtration", content: "Cool to room temperature, filter and collect 100 ml filtrate." },
+                { title: "Titration", content: "Titrate filtrate with 0.1N HCl using phenolphthalein indicator." },
+                { title: "Calculation", content: "Ca(OH)2 consumed (mg/g) = [(Vblank - Vsample) × N × 37.05 × 1000] / sample weight" }
+            ], reagents: ["Calcium hydroxide (analytical grade)", "Hydrochloric acid (0.1N)", "Phenolphthalein indicator", "Distilled water"] },
+            frattini: { title: "Frattini Test (IS 1727)", steps: [
+                { title: "Sample Mixing", content: "Mix 20 g pozzolan with 80 g Portland cement in 100 ml distilled water." },
+                { title: "Container Preparation", content: "Place mixture in sealed plastic bottle, ensure no air bubbles." },
+                { title: "Curing Conditions", content: "Store in oven at 40°C ± 1°C for 8 days without disturbance." },
+                { title: "Solution Extraction", content: "After 8 days, filter the solution and collect clear filtrate." },
+                { title: "Chemical Analysis", content: "Determine Ca²⁺ and OH⁻ concentrations using titration or ion chromatography." },
+                { title: "Pozzolanicity Assessment", content: "Plot results on Frattini curve. Points below curve indicate pozzolanic activity." }
+            ], reagents: ["Portland cement (80g)", "Distilled water (100ml)", "Titration reagents for Ca and OH analysis", "Sealed plastic bottles"] },
+            tga: { title: "Thermogravimetric Analysis (ASTM C1872)", steps: [
+                { title: "Sample Preparation", content: "Prepare 10-50 mg of finely ground sample (< 75 μm)." },
+                { title: "TGA Setup", content: "Place sample in TGA crucible, set nitrogen flow rate to 50 ml/min." },
+                { title: "Temperature Program", content: "Heat from ambient to 1000°C at 10°C/min heating rate." },
+                { title: "Data Collection", content: "Record weight loss vs temperature continuously throughout heating." },
+                { title: "Analysis", content: "Identify decomposition peaks: 100-200°C (moisture), 450-550°C (Ca(OH)2), 600-900°C (carbonates)." },
+                { title: "Quantification", content: "Calculate phase contents from weight loss in respective temperature ranges." }
+            ], reagents: ["Nitrogen gas (99.9% purity)", "TGA crucibles (platinum or alumina)", "No chemical reagents required"] }
+        },
+        physical: {
+            consistency: { title: "Standard Consistency (IS 4031 Part 4)", steps: [
+                { title: "Equipment Setup", content: "Set up Vicat apparatus with 10mm diameter plunger, ensure level and clean." },
+                { title: "Sample Preparation", content: "Take 400g cement, mix with varying water amounts (start with 26-28%)." },
+                { title: "Paste Preparation", content: "Add water gradually while mixing to form uniform paste without lumps." },
+                { title: "Vicat Test", content: "Fill Vicat mould with paste, level surface. Release plunger for 30 seconds." },
+                { title: "Penetration Reading", content: "Standard consistency achieved when plunger penetrates to 5-7mm from bottom." },
+                { title: "Water Content", content: "Record water content (P%) required for standard consistency." }
+            ], reagents: ["Distilled water", "Gauging trowel", "Vicat apparatus"] },
+            setting: { title: "Setting Time (IS 4031 Part 5)", steps: [
+                { title: "Paste Preparation", content: "Prepare cement paste using 400g cement + 0.85P water (P = consistency %)." },
+                { title: "Vicat Mould Filling", content: "Fill Vicat mould completely, level surface, start stopwatch when water added." },
+                { title: "Initial Setting Test", content: "Use 1mm square needle, test every 10 minutes until needle doesn't penetrate fully." },
+                { title: "Initial Setting Time", content: "Time when 1mm needle fails to penetrate 5mm from bottom = Initial setting time." },
+                { title: "Final Setting Test", content: "Use annular attachment (5mm dia.), test until no impression on surface." },
+                { title: "Final Setting Time", content: "Time when annular attachment leaves no impression = Final setting time." }
+            ], reagents: ["Distilled water (0.85 × P/100)", "Vicat needles", "Stop watch"] },
+            soundness: { title: "Soundness (IS 4031 Part 3)", steps: [
+                { title: "Paste Preparation", content: "Mix 100g cement with 0.78P water to form neat cement paste." },
+                { title: "Le-Chatelier Mould", content: "Fill Le-Chatelier mould placed on glass plate, cover with another glass plate." },
+                { title: "Initial Measurement", content: "Measure distance between indicator points before water immersion." },
+                { title: "Water Curing", content: "Submerge mould in water at 27±2°C for 24 hours." },
+                { title: "Final Measurement", content: "Remove from water, measure distance between indicator points again." },
+                { title: "Expansion Calculation", content: "Expansion = Final distance - Initial distance. Should not exceed 10mm." }
+            ], reagents: ["Distilled water (0.78 × P/100)", "Le-Chatelier apparatus", "Glass plates"] },
+            strength: { title: "Strength Activity Index (IS 4031 Part 6)", steps: [
+                { title: "Mortar Preparation", content: "Mix 185g cement + 555g standard sand + (P/4 + 3.5)ml water." },
+                { title: "Mixing Procedure", content: "Mix dry materials for 1 minute, add water gradually while mixing for 3 minutes." },
+                { title: "Cube Casting", content: "Cast 70.7mm cubes (3 cubes per mix), vibrate for 2 minutes at 12000±400 rpm." },
+                { title: "Demoulding", content: "Remove from moulds after 24 hours, submerge in clean fresh water." },
+                { title: "Curing", content: "Cure cubes in water at 27±2°C until testing (7, 28 days)." },
+                { title: "Strength Testing", content: "Test cubes in compression machine, calculate average strength of 3 cubes." },
+                { title: "Activity Index", content: "SAI (%) = (Strength of test mix / Strength of control mix) × 100" }
+            ], reagents: ["Standard sand (555g per test)", "Distilled water", "70.7mm cube moulds", "Vibrating table"] },
+            grinding30: { title: "Grinding for 30 Minutes - Compressive Strength Test", steps: [
+                { title: "Material Grinding", content: "Grind the blended cement mixture (with SLA, TLA, IFA) for exactly 30 minutes in ball mill." },
+                { title: "Fineness Check", content: "Verify fineness meets requirements (residue on 90μm sieve < 10%)." },
+                { title: "Mortar Preparation", content: "Mix 185g ground cement + 555g standard sand + water as per consistency." },
+                { title: "Cube Casting", content: "Cast 70.7mm cubes, vibrate for 2 minutes at 12000±400 rpm." },
+                { title: "Curing", content: "Cure cubes in water at 27±2°C for selected test days (7, 28, 56 days)." },
+                { title: "Compressive Testing", content: "Test cubes at specified ages, calculate average strength for each age." },
+                { title: "Strength Development", content: "Compare strength development with control and other grinding times." }
+            ], reagents: ["Ball mill", "Standard sand (555g per test)", "Distilled water", "70.7mm cube moulds", "Compression testing machine"] },
+            grinding60: { title: "Grinding for 60 Minutes - Compressive Strength Test", steps: [
+                { title: "Extended Grinding", content: "Grind the blended cement mixture for exactly 60 minutes in ball mill." },
+                { title: "Fineness Verification", content: "Check fineness - should be finer than 30-minute grinding (residue < 5%)." },
+                { title: "Mortar Preparation", content: "Mix 185g ground cement + 555g standard sand + water as per consistency." },
+                { title: "Cube Casting", content: "Cast 70.7mm cubes, vibrate for 2 minutes at 12000±400 rpm." },
+                { title: "Curing Process", content: "Cure cubes in water at 27±2°C for selected test days (7, 28, 56 days)." },
+                { title: "Compressive Testing", content: "Test cubes at specified ages, calculate average strength for each age." },
+                { title: "Comparative Analysis", content: "Compare with 30-minute grinding results to study effect of grinding time." }
+            ], reagents: ["Ball mill", "Standard sand (555g per test)", "Distilled water", "70.7mm cube moulds", "Compression testing machine"] }
+        }
+    };
+
+    let currentTest = { type: 'chemical', test: 'loi' };
+    let selectedCubeSize = '70.7';
+
+    function switchTab(tabName) {
+        document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+        document.querySelector(`[onclick="switchTab('${tabName}')"]`).classList.add('active');
+        document.querySelectorAll('.tab-content').forEach(content => content.classList.remove('active'));
+        document.getElementById(tabName).classList.add('active');
+        const defaultTest = tabName === 'chemical' ? 'loi' : 'consistency';
+        selectTest(tabName, defaultTest);
+    }
+
+    function selectTest(type, test) {
+        currentTest = { type, test };
+        document.querySelectorAll(`#${type} .test-item`).forEach(item => item.classList.remove('selected'));
+        event.target.closest('.test-item').classList.add('selected');
+        loadProcedure(type, test);
+        const cubeTests = ['strength', 'grinding30', 'grinding60'];
+        if (cubeTests.includes(test)) {
+            document.getElementById('cube-size-group').style.display = 'block';
+            document.getElementById('cube-count-group').style.display = 'block';
+            document.getElementById('testing-days-group').style.display = 'block';
+        } else {
+            document.getElementById('cube-size-group').style.display = 'none';
+            document.getElementById('cube-count-group').style.display = 'none';
+            document.getElementById('testing-days-group').style.display = 'none';
+        }
+        if (type === 'chemical') calculateChemical();
+        else calculatePhysical();
+    }
+
+    function loadProcedure(type, test) {
+        const procedure = procedures[type][test];
+        const container = document.getElementById(`${type}-procedure`);
+        let html = `<h3>${procedure.title}</h3>`;
+        procedure.steps.forEach(step => {
+            html += `<div class="procedure-step"><h4>${step.title}</h4><p>${step.content}</p></div>`;
+        });
+        container.innerHTML = html;
+        if (type === 'chemical') loadReagents(test);
+    }
+
+    function loadReagents(test) {
+        const reagents = procedures.chemical[test].reagents;
+        const container = document.getElementById('chemical-reagents');
+        let html = '<h5>Required Reagents:</h5>';
+        reagents.forEach(reagent => { html += `<div class="reagent-item">• ${reagent}</div>`; });
+        container.innerHTML = html;
+    }
+
+    function selectCubeSize(size) {
+        selectedCubeSize = size;
+        document.querySelectorAll('.cube-option').forEach(opt => opt.classList.remove('selected'));
+        event.target.classList.add('selected');
+        calculatePhysical();
+    }
+
+    function calculateChemical() {
+        const mix = document.getElementById('chemical-mix').value;
+        const samples = parseInt(document.getElementById('chemical-samples').value);
+        const testSample = testSpecs.chemical[currentTest.test].sample;
+        const composition = mixCompositions[mix];
+        const totalSample = testSample * samples;
+        document.getElementById('chemical-total').textContent = totalSample.toFixed(2) + ' g';
+        document.getElementById('chemical-cement').textContent = (totalSample * composition.cement / 100).toFixed(2) + ' g';
+        document.getElementById('chemical-sla').textContent = (totalSample * composition.sla / 100).toFixed(2) + ' g';
+        document.getElementById('chemical-tla').textContent = (totalSample * composition.tla / 100).toFixed(2) + ' g';
+        document.getElementById('chemical-ifa').textContent = (totalSample * composition.ifa / 100).toFixed(2) + ' g';
+    }
+
+    function showMixTab(mixKey) {
+        document.querySelectorAll('.mix-tab-btn').forEach(btn => btn.classList.remove('active'));
+        document.querySelectorAll('.mix-tab-panel').forEach(panel => panel.classList.remove('active'));
+        event.target.classList.add('active');
+        document.getElementById('mixpanel-' + mixKey).classList.add('active');
+    }
+
+    function calculatePhysical() {
+        const mix = document.getElementById('physical-mix').value;
+        const samples = parseInt(document.getElementById('physical-samples').value);
+        const testSample = testSpecs.physical[currentTest.test].sample;
+        let totalSample = testSample * samples;
+        let isCubeTest = false;
+        let cubeCount = 3, totalTestingDays = 1, selectedDays = [];
+
+        const cubeTests = ['strength', 'grinding30', 'grinding60'];
+        if (cubeTests.includes(currentTest.test)) {
+            isCubeTest = true;
+            cubeCount = parseInt(document.getElementById('cube-count').value) || 3;
+            if (document.getElementById('day7').checked) selectedDays.push(7);
+            if (document.getElementById('day28').checked) selectedDays.push(28);
+            if (document.getElementById('day56').checked) selectedDays.push(56);
+            totalTestingDays = selectedDays.length || 1;
+            const totalCubes = cubeCount * totalTestingDays;
+            totalSample = testSample * samples * totalCubes;
+
+            let cubeInfo = `Total cubes needed: ${totalCubes} per mix<br>(${cubeCount} cubes × ${totalTestingDays} testing days)<br>`;
+            if (selectedDays.length > 0) cubeInfo += `Testing on days: ${selectedDays.join(', ')}`;
+            document.getElementById('cube-calculation-info').innerHTML = cubeInfo;
+
+            const totalCubesPerMix = cubeCount * totalTestingDays;
+            document.getElementById('cubes-casted-group').style.display = 'block';
+            document.getElementById('cubes-per-mix').textContent = totalCubesPerMix + ' cubes';
+            document.getElementById('cubes-all-mixes').textContent = (totalCubesPerMix * 5) + ' cubes (5 mixes)';
+
+            document.getElementById('additional-materials').style.display = 'block';
+            document.getElementById('sand-quantity').textContent = (totalSample * 3).toFixed(0) + ' g';
+            document.getElementById('water-quantity').textContent = (totalSample * 0.25).toFixed(0) + ' ml';
+        } else {
+            document.getElementById('additional-materials').style.display = 'none';
+            document.getElementById('cubes-casted-group').style.display = 'none';
+        }
+
+        const composition = mixCompositions[mix];
+        document.getElementById('physical-total').textContent = totalSample.toFixed(2) + ' g';
+        document.getElementById('physical-cement').textContent = (totalSample * composition.cement / 100).toFixed(2) + ' g';
+        document.getElementById('physical-sla').textContent = (totalSample * composition.sla / 100).toFixed(2) + ' g';
+        document.getElementById('physical-tla').textContent = (totalSample * composition.tla / 100).toFixed(2) + ' g';
+        document.getElementById('physical-ifa').textContent = (totalSample * composition.ifa / 100).toFixed(2) + ' g';
+
+        Object.keys(mixCompositions).forEach(mixKey => {
+            const comp = mixCompositions[mixKey];
+            let ts = testSample * samples;
+            if (isCubeTest) ts = testSample * samples * cubeCount * totalTestingDays;
+            const c = (ts * comp.cement / 100), s = (ts * comp.sla / 100), t = (ts * comp.tla / 100), i = (ts * comp.ifa / 100);
+
+            let html = `
+                <div class="mix-component-row"><span class="mix-component-label">Total Sample</span><span class="mix-component-value">${ts.toFixed(2)} g</span></div>
+                <div class="mix-component-row"><span class="mix-component-label">Cement (${comp.cement}%)</span><span class="mix-component-value">${c.toFixed(2)} g</span></div>
+                <div class="mix-component-row"><span class="mix-component-label">SLA (${comp.sla}%)</span><span class="mix-component-value">${s.toFixed(2)} g</span></div>
+                <div class="mix-component-row"><span class="mix-component-label">TLA (${comp.tla}%)</span><span class="mix-component-value">${t.toFixed(2)} g</span></div>
+                <div class="mix-component-row"><span class="mix-component-label">IFA (${comp.ifa}%)</span><span class="mix-component-value">${i.toFixed(2)} g</span></div>`;
+
+            if (isCubeTest) {
+                const cubesThisMix = cubeCount * totalTestingDays;
+                html += `
+                <div class="mix-extra-section">
+                    <div class="mix-extra-title">Cube Casting Info</div>
+                    <div class="mix-component-row"><span class="mix-component-label">Cubes Casted</span><span class="mix-component-value">${cubesThisMix} cubes</span></div>
+                    <div class="mix-component-row"><span class="mix-component-label">(${cubeCount} cubes × ${totalTestingDays} days)</span><span class="mix-component-value">${selectedDays.length > 0 ? 'Day ' + selectedDays.join(', ') : ''}</span></div>
+                </div>
+                <div class="mix-extra-section">
+                    <div class="mix-extra-title">Additional Materials</div>
+                    <div class="mix-component-row"><span class="mix-component-label">Standard Sand</span><span class="mix-component-value">${(ts*3).toFixed(0)} g</span></div>
+                    <div class="mix-component-row"><span class="mix-component-label">Water</span><span class="mix-component-value">${(ts*0.25).toFixed(0)} ml</span></div>
+                </div>`;
+            }
+            document.getElementById(mixKey + '-rows').innerHTML = html;
+        });
+
+        // Build All-Mixes Summary Table
+        const mixLabels = {
+            mix1: 'Mix 1\nSLA4+TLA4+IFA4',
+            mix2: 'Mix 2\nSLA5+TLA5+IFA5',
+            mix3: 'Mix 3\nSLA10+TLA5+IFA5',
+            mix4: 'Mix 4\nSLA15+TLA5+IFA5',
+            mix5: 'Mix 5\nSLA20+TLA5+IFA5'
+        };
+        const mixLabelsFull = {
+            mix1: '<strong>Mix 1</strong><br><span style="font-weight:400;color:#555;">SLA4+TLA4+IFA4</span>',
+            mix2: '<strong>Mix 2</strong><br><span style="font-weight:400;color:#555;">SLA5+TLA5+IFA5</span>',
+            mix3: '<strong>Mix 3</strong><br><span style="font-weight:400;color:#555;">SLA10+TLA5+IFA5</span>',
+            mix4: '<strong>Mix 4</strong><br><span style="font-weight:400;color:#555;">SLA15+TLA5+IFA5</span>',
+            mix5: '<strong>Mix 5</strong><br><span style="font-weight:400;color:#555;">SLA20+TLA5+IFA5</span>'
+        };
+        let grandCement = 0, grandSla = 0, grandTla = 0, grandIfa = 0, grandTotal = 0;
+        let summaryHTML = '';
+        Object.keys(mixCompositions).forEach(mixKey => {
+            const comp = mixCompositions[mixKey];
+            let ts = testSample * samples;
+            if (isCubeTest) ts = testSample * samples * cubeCount * totalTestingDays;
+            const c = ts * comp.cement / 100, s = ts * comp.sla / 100, t = ts * comp.tla / 100, iv = ts * comp.ifa / 100;
+            grandCement += c; grandSla += s; grandTla += t; grandIfa += iv; grandTotal += ts;
+            summaryHTML += `<tr>
+                <td>${mixLabelsFull[mixKey]}</td>
+                <td>${c.toFixed(1)}</td><td>${s.toFixed(1)}</td><td>${t.toFixed(1)}</td><td>${iv.toFixed(1)}</td>
+                <td style="font-weight:700;color:#2c3e50;">${ts.toFixed(1)}</td>
+            </tr>`;
+        });
+        summaryHTML += `<tr class="grand-total-row">
+            <td>🔢 GRAND TOTAL<br>(All 5 Mixes)</td>
+            <td>${grandCement.toFixed(1)}</td><td>${grandSla.toFixed(1)}</td><td>${grandTla.toFixed(1)}</td><td>${grandIfa.toFixed(1)}</td>
+            <td>${grandTotal.toFixed(1)}</td>
+        </tr>`;
+        document.getElementById('summary-table-body').innerHTML = summaryHTML;
+    }
+
+    document.addEventListener('DOMContentLoaded', function() {
+        selectTest('chemical', 'loi');
+    });
+</script>
+</body>
+</html>
